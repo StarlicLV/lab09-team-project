@@ -249,6 +249,13 @@
                     {{ nav_link('cart.view_cart', 'Кошик') }}
                     {{ nav_link('feedback.feedback_form', "Зворотній зв'язок") }}
                     {{ nav_link('admin.index', 'AdminPanel') }}
+                    {% if session.get('admin') %}
+                    <form method="post" action="{{ url_for('auth.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit"
+                                class="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap text-choc transition-all duration-200 hover:bg-white/80 hover:-translate-y-0.5 dark:text-latte dark:hover:bg-white/10">Вийти</button>
+                    </form>
+                    {% endif %}
                 </div>
 
                 <!-- Кнопки справа -->
@@ -287,6 +294,13 @@
                     {{ nav_link('cart.view_cart', 'Кошик', true) }}
                     {{ nav_link('feedback.feedback_form', "Зворотній зв'язок", true) }}
                     {{ nav_link('admin.index', 'AdminPanel', true) }}
+                    {% if session.get('admin') %}
+                    <form method="post" action="{{ url_for('auth.logout') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit"
+                                class="block w-full cursor-pointer rounded-2xl px-4 py-3 text-left text-base font-semibold text-choc transition-all duration-200 hover:bg-white/70 dark:text-latte dark:hover:bg-white/10">Вийти</button>
+                    </form>
+                    {% endif %}
                 </div>
             </div>
         </nav>

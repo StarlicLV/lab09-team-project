@@ -2,42 +2,12 @@
 import math
 import sqlite3
 
-from werkzeug.routing import BuildError
-
-from flask import Blueprint, render_template_string, request, current_app, redirect, url_for, flash
+from flask import Blueprint, render_template, render_template_string, request, redirect, url_for, flash
 
 from models import query_db, execute_db
 
 shop = Blueprint('shop', __name__)
 bp = shop_bp = shop_blueprint = shop  # аліаси, щоб підійшло будь-яке ім'я в app.py
-
-
-def _block_name():
-    """Знаходить назву блоку контенту в base.html (щоб не залежати від вгадування)."""
-    try:
-        names = list(current_app.jinja_env.get_template('base.html').blocks)
-    except Exception:
-        return 'content'
-    for n in ('content', 'main', 'body', 'page_content', 'main_content'):
-        if n in names:
-            return n
-    return names[-1] if names else 'content'
-
-
-def _cart_url(product_id):
-    """Посилання на додавання в кошик (працює, навіть якщо кошик ще не підключено)."""
-    try:
-        from flask import url_for
-        return url_for('cart.add_to_cart', product_id=product_id)
-    except BuildError:
-        return '/cart/add/%d' % product_id
-
-
-@shop.before_app_request
-def _use_new_menu_for_old_endpoint():
-    """Якщо в app.py лишився старий маршрут меню (endpoint 'menu'), показуємо нове меню з БД."""
-    if request.endpoint == 'menu':
-        return menu()
 
 
 # ---------- Публічне меню ----------
@@ -67,7 +37,7 @@ def menu():
     for p in products:
         grouped.setdefault(p['category'], []).append(p)
 
-    return render_template_string(MENU_TEMPLATE.replace('__BLOCK__', _block_name()), cart_url=_cart_url, grouped=grouped, categories=categories,
+    return render_template('menu.html', grouped=grouped, categories=categories,
                            q=q, selected_category=category, total=len(products))
 
 
@@ -168,53 +138,6 @@ def delete_product(product_id):
 # ---------- Шаблони (вбудовані, окремі файли не потрібні) ----------
 # Кольори взято з home.html: amber-700/900 (акценти), білі картки в світлій темі,
 # espresso/choc/latte у темній, shadow-md та rounded-lg.
-
-MENU_TEMPLATE = r"""{% extends 'base.html' %}
-{% block __BLOCK__ %}
-<h1 class="text-4xl font-bold mb-6 text-amber-900 dark:text-amber-200">Меню</h1>
-
-<form method="get" action="{{ url_for('shop.menu') }}" class="mb-8 flex flex-col gap-3 sm:flex-row">
-  <input type="text" name="q" value="{{ q }}" placeholder="Пошук за назвою..."
-         class="flex-1 rounded-lg border border-stone-300 bg-white px-3 py-2 placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-orange dark:border-latte/30 dark:bg-choc/60 dark:placeholder:text-latte/60">
-  <select name="category"
-          class="rounded-lg border border-stone-300 bg-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange dark:border-latte/30 dark:bg-choc/60">
-    <option value="">Усі категорії</option>
-    {% for c in categories %}
-    <option value="{{ c['category'] }}" {% if c['category'] == selected_category %}selected{% endif %}>{{ c['category'] }}</option>
-    {% endfor %}
-  </select>
-  <button type="submit"
-          class="cursor-pointer rounded-lg bg-amber-700 px-5 py-2 text-white transition-colors duration-300 hover:bg-amber-800">Знайти</button>
-  {% if q or selected_category %}
-  <a href="{{ url_for('shop.menu') }}"
-     class="rounded-lg border border-amber-700 px-5 py-2 text-center text-amber-800 transition-colors duration-300 hover:bg-amber-100 dark:border-amber-300 dark:text-amber-200 dark:hover:bg-espresso/80">Скинути</a>
-  {% endif %}
-</form>
-
-{% if total == 0 %}
-<p class="py-12 text-center text-lg">Нічого не знайдено.</p>
-{% endif %}
-
-{% for category, items in grouped.items() %}
-<h2 class="mt-10 mb-4 text-2xl font-bold text-amber-900 dark:text-amber-200">{{ category }}</h2>
-<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-  {% for p in items %}
-  <article class="flex flex-col rounded-lg bg-white p-5 shadow-md transition-transform duration-300 hover:-translate-y-1 dark:bg-espresso/80">
-    <h3 class="mb-1 text-lg font-semibold">{{ p['name'] }}</h3>
-    <p class="mb-4 grow">{{ p['description'] }}</p>
-    <div class="flex items-center justify-between">
-      <span class="text-xl font-bold text-amber-700 dark:text-amber-300">{{ '%.2f'|format(p['price']) }} ₴</span>
-      <form method="post" action="{{ cart_url(p['id']) }}">
-        <button type="submit"
-                class="cursor-pointer rounded-lg bg-amber-700 px-4 py-2 text-sm text-white transition-colors duration-300 hover:bg-amber-800">Додати в кошик</button>
-      </form>
-    </div>
-  </article>
-  {% endfor %}
-</div>
-{% endfor %}
-{% endblock %}
-"""
 
 ADMIN_TEMPLATE = r"""{% extends 'admin/base_admin.html' %}
 {% block admin_content %}

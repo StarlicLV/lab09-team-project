@@ -71,9 +71,20 @@ def execute_db(sql, args=()):
 
 # Колонки, додані до вже існуючих таблиць після першого релізу схеми.
 # CREATE TABLE IF NOT EXISTS не змінює стару таблицю, тому додаємо їх через ALTER TABLE.
+# Щоб додати стовпець, дописуйте сюди рядок (таблиця, назва, опис). У SQLite ALTER TABLE ADD COLUMN
+# не дозволяє NOT NULL без значення за замовчуванням, тому для обовʼязкових стовпців задавайте DEFAULT.
 MIGRATIONS = [
     ('orders', 'promo_code', 'TEXT'),
     ('orders', 'discount', 'REAL NOT NULL DEFAULT 0'),
+    # Зображення й переклад товарів
+    ('products', 'image', 'TEXT'),
+    ('products', 'name_en', 'TEXT'),
+    ('products', 'description_en', 'TEXT'),
+    # Обмеження промокодів
+    ('promo_codes', 'expires_at', 'TEXT'),
+    ('promo_codes', 'max_uses', 'INTEGER'),
+    ('promo_codes', 'used_count', 'INTEGER NOT NULL DEFAULT 0'),
+    ('promo_codes', 'min_order_total', 'REAL NOT NULL DEFAULT 0'),
 ]
 
 

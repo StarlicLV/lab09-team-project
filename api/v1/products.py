@@ -22,8 +22,13 @@ bp = Blueprint('v1_products', __name__, url_prefix='/products')
 
 # ---------- Допоміжні функції (їх використовує і api/v2/products.py) ----------
 
+# Поля товару, які віддає API. Явний список потрібен, щоб нові службові стовпці таблиці
+# (наприклад, переклади чи зображення) не зʼявлялись у відповідях самі собою.
+PRODUCT_FIELDS = ('id', 'name', 'description', 'price', 'category', 'is_available')
+
+
 def product_to_dict(row):
-    d = dict(row)
+    d = {field: row[field] for field in row.keys() if field in PRODUCT_FIELDS}
     d['price'] = float(d['price'])
     d['is_available'] = bool(d['is_available'])
     return d

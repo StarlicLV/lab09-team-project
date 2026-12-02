@@ -1,0 +1,23 @@
+{#
+  Картка товару (змінна p: рядок із таблиці products). Підключається в menu.html.
+  Окремі частини картки лежать в окремих файлах, щоб кожен учасник правив лише свій:
+    _card_image.html     зображення товару
+    _card_rating.html    рейтинг
+    _card_favorite.html  кнопка «в улюблене»
+#}
+<article class="flex flex-col rounded-lg bg-white p-5 shadow-md transition-transform duration-300 hover:-translate-y-1 dark:bg-espresso/80">
+  {% include '_card_image.html' %}
+  <h3 class="mb-1 text-lg font-semibold">{{ p['name'] }}</h3>
+  {% include '_card_rating.html' %}
+  <p class="mb-4 grow">{{ p['description'] }}</p>
+  <div class="flex items-center justify-between">
+    <span class="text-xl font-bold text-amber-700 dark:text-amber-300">{{ '%.2f'|format(p['price']) }} ₴</span>
+    <div class="flex items-center gap-2">
+      {% include '_card_favorite.html' %}
+      <form method="post" action="{{ url_for('cart.add_to_cart', product_id=p['id']) }}">
+        <button type="submit"
+                class="cursor-pointer rounded-lg bg-amber-700 px-4 py-2 text-sm text-white transition-colors duration-300 hover:bg-amber-800">Додати в кошик</button>
+      </form>
+    </div>
+  </div>
+</article>

@@ -48,6 +48,8 @@ def client(tmp_path):
     with flask_app.app_context():
         models.init_db()
     with flask_app.test_client() as test_client:
+        with test_client.session_transaction() as session:
+            session['admin'] = True   # сторінки /admin закрито входом; цей клієнт «уже увійшов»
         yield test_client
     flask_app.config['DATABASE'] = original_database
 
