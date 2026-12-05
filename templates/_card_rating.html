@@ -1,0 +1,29 @@
+{# Рейтинг товару (змінна p): середня оцінка й кількість оцінок, форма оцінки. Реалізує учасник 1. #}
+{% set summary = rating_summary(p['id']) %}
+{% set mine = my_rating(p['id']) %}
+<div id="rating-{{ p['id'] }}" class="mb-3 text-sm">
+  {% if summary.count %}
+  <p class="flex items-center gap-1" title="Середня оцінка та кількість оцінок">
+    <span class="text-amber-600" aria-hidden="true">★</span>
+    <strong>{{ '%.1f'|format(summary.average) }}</strong>
+    <span class="text-stone-600 dark:text-latte/80">({{ summary.count }})</span>
+    <span class="sr-only">середня оцінка з 5, кількість оцінок: {{ summary.count }}</span>
+  </p>
+  {% else %}
+  <p class="text-stone-600 dark:text-latte/80">Ще немає оцінок</p>
+  {% endif %}
+
+  {% if mine %}
+  <p class="mt-1 text-stone-700 dark:text-latte">Ваша оцінка: <strong>{{ mine }}</strong> з 5</p>
+  {% else %}
+  {# Кожна зірка — окрема кнопка відправки форми, тому JavaScript не потрібен #}
+  <form method="post" action="{{ url_for('ratings.rate_product', product_id=p['id']) }}"
+        class="mt-1 flex items-center gap-0.5" aria-label="Оцінити товар «{{ p['name'] }}»">
+    <span class="mr-1 text-stone-700 dark:text-latte">Оцініть:</span>
+    {% for n in range(1, 6) %}
+    <button type="submit" name="rating" value="{{ n }}" aria-label="{{ n }} з 5" title="{{ n }} з 5"
+            class="cursor-pointer rounded px-0.5 text-xl leading-none text-stone-500 transition-colors hover:text-amber-600 focus-visible:text-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">★</button>
+    {% endfor %}
+  </form>
+  {% endif %}
+</div>
