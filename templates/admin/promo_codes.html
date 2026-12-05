@@ -1,0 +1,87 @@
+{% extends "admin/base_admin.html" %}
+{% from "admin/_order_macros.html" import orders_subnav %}
+
+{% block title %}Промокоди{% endblock %}
+
+{% block admin_content %}
+{{ orders_subnav('promo') }}
+
+<!-- Додавання промокоду -->
+<form method="post" action="{{ url_for('orders.add_promo') }}"
+      class="mb-6 flex flex-wrap items-end gap-3 rounded-lg bg-white p-5 shadow-md dark:bg-espresso/80">
+    <div>
+        <label for="code" class="mb-1 block font-semibold">Код</label>
+        <input id="code" name="code" type="text" required maxlength="20" placeholder="SUMMER20"
+               class="rounded border border-gray-300 bg-white px-3 py-2 uppercase dark:border-latte/20 dark:bg-choc/60">
+    </div>
+    <div>
+        <label for="discount_percent" class="mb-1 block font-semibold">Знижка, %</label>
+        <input id="discount_percent" name="discount_percent" type="number" required min="1" max="100" placeholder="10"
+               class="w-28 rounded border border-gray-300 bg-white px-3 py-2 dark:border-latte/20 dark:bg-choc/60">
+    </div>
+    <div>
+        <label for="expires_at" class="mb-1 block font-semibold">Діє до (включно)</label>
+        <input id="expires_at" name="expires_at" type="date"
+               class="rounded border border-gray-300 bg-white px-3 py-2 dark:border-latte/20 dark:bg-choc/60">
+    </div>
+    <div>
+        <label for="max_uses" class="mb-1 block font-semibold">Ліміт використань</label>
+        <input id="max_uses" name="max_uses" type="number" min="1" max="1000000" placeholder="без ліміту"
+               class="w-36 rounded border border-gray-300 bg-white px-3 py-2 dark:border-latte/20 dark:bg-choc/60">
+    </div>
+    <div>
+        <label for="min_order_total" class="mb-1 block font-semibold">Мін. сума, грн</label>
+        <input id="min_order_total" name="min_order_total" type="number" min="0" step="0.01" placeholder="0"
+               class="w-32 rounded border border-gray-300 bg-white px-3 py-2 dark:border-latte/20 dark:bg-choc/60">
+    </div>
+    <button type="submit" class="rounded-lg bg-amber-700 px-4 py-2 font-bold text-white transition-colors hover:bg-amber-800">Додати</button>
+</form>
+
+<!-- Список промокодів -->
+<div class="overflow-x-auto rounded-lg bg-white shadow-md dark:bg-espresso/80">
+    <table class="w-full text-left">
+        <thead class="bg-amber-700 text-white">
+            <tr>
+                <th class="p-3">Код</th>
+                <th class="p-3">Знижка</th>
+                <th class="p-3">Діє до</th>
+                <th class="p-3">Використано</th>
+                <th class="p-3">Мін. сума</th>
+                <th class="p-3">Статус</th>
+                <th class="p-3"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in promos %}
+            <tr class="border-t border-gray-200 dark:border-latte/15">
+                <td class="p-3 font-mono font-bold">{{ p.code }}</td>
+                <td class="p-3">{{ p.discount_percent }}%</td>
+                <td class="p-3 whitespace-nowrap">{{ p.expires_at or '—' }}</td>
+                <td class="p-3 whitespace-nowrap">{{ p.used_count }}{% if p.max_uses %} / {{ p.max_uses }}{% endif %}</td>
+                <td class="p-3 whitespace-nowrap">{% if p.min_order_total %}{{ '%.2f'|format(p.min_order_total) }} грн{% else %}—{% endif %}</td>
+                <td class="p-3">
+                    {% if p.is_active and p.expires_at and p.expires_at < today %}
+                    <span class="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100">Термін минув</span>
+                    {% elif p.is_active and p.max_uses and p.used_count >= p.max_uses %}
+                    <span class="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900 dark:bg-amber-900 dark:text-amber-100">Ліміт вичерпано</span>
+                    {% elif p.is_active %}
+                    <span class="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800 dark:bg-green-900 dark:text-green-200">Активний</span>
+                    {% else %}
+                    <span class="rounded-full bg-gray-200 px-3 py-1 text-sm font-semibold text-gray-700 dark:bg-choc/60 dark:text-latte">Вимкнено</span>
+                    {% endif %}
+                </td>
+                <td class="p-3">
+                    <form method="post" action="{{ url_for('orders.toggle_promo', promo_id=p.id) }}">
+                        <button type="submit" class="font-semibold text-amber-700 hover:underline dark:text-amber-300">
+                            {{ 'Вимкнути' if p.is_active else 'Увімкнути' }}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="p-3 text-gray-600 dark:text-latte">Промокодів поки немає.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
