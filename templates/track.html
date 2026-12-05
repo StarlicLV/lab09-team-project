@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Відстеження замовлення{% endblock %}
+
+{% block content %}
+<h1 class="mb-6 text-3xl font-bold text-amber-900 dark:text-amber-200">Відстеження замовлення</h1>
+
+{# Повідомлення flash (публічний base.html їх сам не показує) #}
+{% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="mb-6 space-y-2">
+        {% for message in messages %}
+        <div class="rounded-lg bg-amber-100 px-4 py-3 text-amber-900 dark:bg-espresso/80 dark:text-amber-200">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+{% endwith %}
+
+<form method="post" action="{{ url_for('track.track') }}" novalidate
+      class="mb-8 grid gap-4 rounded-lg bg-white p-5 shadow-md sm:grid-cols-[1fr_1fr_auto] sm:items-end dark:bg-espresso/80">
+    <div>
+        <label for="order_number" class="mb-1 block font-semibold">Номер замовлення</label>
+        <input id="order_number" name="order_number" type="text" inputmode="numeric" required
+               value="{{ form.order_number }}" placeholder="Наприклад, 12" autocomplete="off"
+               class="w-full rounded border border-gray-300 bg-white px-3 py-2 dark:border-latte/20 dark:bg-choc/60">
+    </div>
+    <div>
+        <label for="phone" class="mb-1 block font-semibold">Телефон</label>
+        <input id="phone" name="phone" type="tel" required value="{{ form.phone }}"
+               placeholder="+380501112233" autocomplete="tel"
+               class="w-full rounded border border-gray-300 bg-white px-3 py-2 dark:border-latte/20 dark:bg-choc/60">
+    </div>
+    <button type="submit"
+            class="cursor-pointer rounded-lg bg-amber-700 px-5 py-2 font-bold text-white transition-colors hover:bg-amber-800">Знайти</button>
+    {% if error %}
+    <p role="alert" class="rounded-lg bg-red-100 px-4 py-3 text-red-800 sm:col-span-3 dark:bg-red-900/60 dark:text-red-100">{{ error }}</p>
+    {% endif %}
+</form>
+
+{% if order %}
+<section class="rounded-lg bg-white p-6 shadow-md dark:bg-espresso/80" aria-labelledby="order-title">
+    <h2 id="order-title" class="mb-1 text-2xl font-bold text-amber-900 dark:text-amber-200">Замовлення №{{ order.id }}</h2>
+    <p class="mb-5 text-stone-600 dark:text-latte/80">Оформлено: {{ order.created_at }}</p>
+
+    {% if order.status == 'cancelled' %}
+    <p class="mb-6 rounded-lg bg-gray-200 px-4 py-3 font-semibold text-gray-800 dark:bg-choc/60 dark:text-latte">
+        Статус: {{ statuses[order.status] }}
+    </p>
+    {% else %}
+    <p class="mb-3 font-semibold">Статус: {{ statuses[order.status] }}</p>
+    <ol class="mb-6 grid grid-cols-4 gap-2" aria-label="Етапи виконання замовлення">
+        {% for step in progress %}
+        <li class="text-center" {% if step.state == 'current' %}aria-current="step"{% endif %}>
+            <div class="mb-1 h-2 rounded-full
+                        {{ 'bg-amber-700' if step.state != 'todo' else 'bg-gray-300 dark:bg-latte/20' }}"></div>
+            <span class="text-xs sm:text-sm {{ 'font-bold' if step.state == 'current' else '' }}
+                         {{ 'text-stone-600 dark:text-latte/70' if step.state == 'todo' else '' }}">
+                {{ step.label }}
+                {% if step.state == 'done' %}<span aria-hidden="true">✓</span><span class="sr-only">(виконано)</span>{% endif %}
+            </span>
+        </li>
+        {% endfor %}
+    </ol>
+    {% endif %}
+
+    <div class="overflow-x-auto">
+        <table class="w-full text-left">
+            <thead>
+                <tr class="border-b border-gray-200 dark:border-gray-700">
+                    <th class="py-2">Товар</th>
+                    <th class="py-2 text-right">К-сть</th>
+                    <th class="py-2 text-right">Ціна</th>
+                    <th class="py-2 text-right">Сума</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order_items %}
+                <tr class="border-b border-gray-100 dark:border-gray-700">
+                    <td class="py-2">{{ item.name }}</td>
+                    <td class="py-2 text-right">{{ item.quantity }}</td>
+                    <td class="py-2 text-right whitespace-nowrap">{{ '%.2f'|format(item.price_at_order) }} грн</td>
+                    <td class="py-2 text-right whitespace-nowrap">{{ '%.2f'|format(item.line_total) }} грн</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if order.discount %}
+    <p class="mt-3 text-green-800 dark:text-green-300">Промокод {{ order.promo_code }}: знижка {{ '%.2f'|format(order.discount) }} грн</p>
+    {% endif %}
+    <p class="mt-2 text-xl font-bold">Разом: {{ '%.2f'|format(order.total) }} грн</p>
+    <p class="mt-2 text-stone-600 dark:text-latte/80">Адреса доставки: {{ order.address }}</p>
+
+    <form method="post" action="{{ url_for('track.repeat_order', order_id=order.id) }}" class="mt-6">
+        <button type="submit"
+                class="cursor-pointer rounded-lg bg-amber-700 px-5 py-2 font-bold text-white transition-colors hover:bg-amber-800">Повторити замовлення</button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}
