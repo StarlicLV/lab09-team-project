@@ -1,0 +1,40 @@
+{% extends 'base.html' %} {% block content %} {% set items = products if favorites_mode else menu.products %}
+{{ 'Улюблене' if favorites_mode else 'Меню' }}
+{% if not favorites_mode %} {% set f = menu.filters %}
+{{ f.q }}
+ 
+Усі категорії
+ 
+Ціна від
+ 
+Ціна до
+ 
+За назвою
+  Лише доступні
+Застосувати Скинути
+Знайдено: {{ menu.total }}
+
+{% if not menu.products %}
+Нічого не знайдено. Змініть фільтри або скиньте їх.
+
+{% endif %} {% endif %} {% if items %}
+{% for product in items %}
+{{ product.name }}
+{% set is_fav = product.id in favorite_ids %} {{ '♥' if is_fav else '♡' }}
+{{ product.description }}
+
+{{ '%g'|format(product.price) }} грн {% if product.rating_count %}★ {{ product.avg_rating }} ({{ product.rating_count }}){% else %}без оцінок{% endif %}
+{{ product.category }}{% if not product.is_available %} · немає в наявності{% endif %}
+{% endfor %}
+{% elif favorites_mode %}
+Поки що порожньо. Натисніть ♡ на картці товару в меню.
+
+{% endif %} {% if not favorites_mode %} {% if menu.pages > 1 %}
+{% if menu.page > 1 %}←{% endif %} {% for n in range(1, menu.pages + 1) %} {% if n == menu.page %}{{ n }} {% else %}{{ n }}{% endif %} {% endfor %} {% if menu.page < menu.pages %}→{% endif %}
+{% endif %}
+♥ Улюблене ({{ favorites_count }})
+
+{% else %}
+← До меню
+
+{% endif %} {% endblock %}
