@@ -1,0 +1,27 @@
+{% extends 'base.html' %} {% block content %}
+Статистика
+Замовлень (без скасованих)
+{{ stats.orders }}
+Виторг, грн
+{{ stats.total_revenue }}
+Експорт замовлень у CSV
+Від 
+ 
+ До 
+ 
+ Статус 
+Усі
+ Завантажити CSV
+Виторг за {{ stats.days }} днів
+{% if stats.revenue %}
+{% else %}
+Даних поки немає.
+
+{% endif %}
+Топ-5 товарів
+{% for t in stats.top %} {% else %}{% endfor %}
+Товар	К-сть	Сума
+{{ t.name }}	{{ t.qty }}	{{ t.sum }}
+Даних поки немає.
+Замовлення за статусами
+{% endblock %}
