@@ -120,10 +120,10 @@ def get_menu_page(args, per_page=PER_PAGE):
         get_db().create_function('ulower', 1, _ulower, deterministic=True)
         where.append(
             "(ulower(p.name) LIKE ? ESCAPE '\\' OR ulower(p.description) LIKE ? ESCAPE '\\' "
-            "OR ulower(p.name_en) LIKE ? ESCAPE '\\')"
+            "OR ulower(p.name_en) LIKE ? ESCAPE '\\' OR ulower(p.description_en) LIKE ? ESCAPE '\\')"
         )
         like = _like(f['q'])
-        params += [like, like, like]
+        params += [like, like, like, like]
     if f['category']:
         where.append('p.category = ?')
         params.append(f['category'])
@@ -241,7 +241,7 @@ def collect_stats(days=30):
 
 @bp.route('/admin/stats')
 def admin_stats():
-    return render_template('admin/stats.html', stats=collect_stats())
+    return render_template('admin/stats.html', stats=collect_stats(), statuses=ORDER_STATUSES)
 
 
 # ---------- Експорт CSV ----------

@@ -11,10 +11,13 @@ from models import query_db
 bp = Blueprint('cart', __name__)
 
 MAX_QUANTITY = 99
+FREE_DELIVERY_THRESHOLD = 500.0
 
 
 def menu_url():
     """Адреса меню: 'shop.menu' після роботи частини Б, до того — старий 'menu' з app.py."""
+    if 'extras.catalog' in current_app.view_functions:
+        return url_for('extras.catalog')
     if 'shop.menu' in current_app.view_functions:
         return url_for('shop.menu')
     return url_for('menu')
@@ -82,8 +85,12 @@ def view_cart():
         save_cart(cart)
         flash('Деякі товари стали недоступні й були прибрані з кошика.')
 
+    remaining = max(0, round(FREE_DELIVERY_THRESHOLD - total, 2))
+    progress = min(100, round(total / FREE_DELIVERY_THRESHOLD * 100))
     return render_template('cart.html', items=items, total=round(total, 2),
-                           max_quantity=MAX_QUANTITY, menu_url=menu_url())
+                           max_quantity=MAX_QUANTITY, menu_url=menu_url(),
+                           delivery_threshold=FREE_DELIVERY_THRESHOLD,
+                           delivery_remaining=remaining, delivery_progress=progress)
 
 
 @bp.route('/cart/update/<int:product_id>', methods=['POST'])

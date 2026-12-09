@@ -24,6 +24,8 @@ bp = Blueprint('orders', __name__)
 def menu_url():
     """Адреса меню. Після того як частина Б перенесе меню в blueprint shop, endpoint
     стане 'shop.menu'; поки його немає, використовується старий 'menu' з app.py."""
+    if 'extras.catalog' in current_app.view_functions:
+        return url_for('extras.catalog')
     if 'shop.menu' in current_app.view_functions:
         return url_for('shop.menu')
     return url_for('menu')
@@ -147,12 +149,16 @@ def checkout():
         flash('Ваш кошик порожній. Додайте щось із меню.')
         return redirect(menu_url())
 
-    form = {'name': '', 'phone': '', 'email': '', 'address': '', 'comment': '', 'promo_code': ''}
+    saved_contact = session.get('checkout_contact', {})
+    form = {'name': saved_contact.get('name', ''), 'phone': saved_contact.get('phone', ''),
+            'email': saved_contact.get('email', ''), 'address': saved_contact.get('address', ''),
+            'comment': '', 'promo_code': ''}
     errors = {}
     promo = None
 
     if request.method == 'POST':
         form = {key: request.form.get(key, '').strip() for key in form}
+        session['checkout_contact'] = {key: form[key] for key in ('name', 'phone', 'email', 'address')}
         errors, phone, promo = validate_checkout(form, subtotal)
         if not errors:
             try:

@@ -1,40 +1,32 @@
-{% extends 'base.html' %} {% block content %} {% set items = products if favorites_mode else menu.products %}
-{{ 'Улюблене' if favorites_mode else 'Меню' }}
-{% if not favorites_mode %} {% set f = menu.filters %}
-{{ f.q }}
- 
-Усі категорії
- 
-Ціна від
- 
-Ціна до
- 
-За назвою
-  Лише доступні
-Застосувати Скинути
-Знайдено: {{ menu.total }}
-
-{% if not menu.products %}
-Нічого не знайдено. Змініть фільтри або скиньте їх.
-
-{% endif %} {% endif %} {% if items %}
-{% for product in items %}
-{{ product.name }}
-{% set is_fav = product.id in favorite_ids %} {{ '♥' if is_fav else '♡' }}
-{{ product.description }}
-
-{{ '%g'|format(product.price) }} грн {% if product.rating_count %}★ {{ product.avg_rating }} ({{ product.rating_count }}){% else %}без оцінок{% endif %}
-{{ product.category }}{% if not product.is_available %} · немає в наявності{% endif %}
-{% endfor %}
-{% elif favorites_mode %}
-Поки що порожньо. Натисніть ♡ на картці товару в меню.
-
-{% endif %} {% if not favorites_mode %} {% if menu.pages > 1 %}
-{% if menu.page > 1 %}←{% endif %} {% for n in range(1, menu.pages + 1) %} {% if n == menu.page %}{{ n }} {% else %}{{ n }}{% endif %} {% endfor %} {% if menu.page < menu.pages %}→{% endif %}
+{% extends 'base.html' %}
+{% block title %}{{ 'Улюблене' if favorites_mode else t('menu_title') }}{% endblock %}
+{% block content %}
+<h1 class="mb-6 text-3xl font-bold text-amber-900 dark:text-amber-200">{{ 'Улюблене' if favorites_mode else t('menu_title') }}</h1>
+{% set items = products if favorites_mode else menu.products %}
+{% if not favorites_mode %}
+{% set f = menu.filters %}
+<form method="get" action="{{ url_for('extras.catalog') }}" class="mb-8 grid gap-3 rounded-xl bg-white/80 p-4 shadow dark:bg-espresso/80 sm:grid-cols-2 lg:grid-cols-4">
+  <input name="q" value="{{ f.q }}" maxlength="80" placeholder="{{ t('search_name') }}" class="min-w-0 rounded-lg border border-stone-300 bg-white px-3 py-2 dark:border-latte/30 dark:bg-choc/60">
+  <select name="category" class="min-w-0 rounded-lg border border-stone-300 bg-white px-3 py-2 dark:border-latte/30 dark:bg-choc/60"><option value="">{{ t('all_categories') }}</option>{% for category in menu.categories %}<option value="{{ category }}" {{ 'selected' if category == f.category }}>{{ category }}</option>{% endfor %}</select>
+  <input name="min_price" type="number" min="0" step="0.01" value="{{ f.min_price if f.min_price is not none else '' }}" placeholder="{{ t('min_price') }}" class="min-w-0 rounded-lg border border-stone-300 bg-white px-3 py-2 dark:border-latte/30 dark:bg-choc/60">
+  <input name="max_price" type="number" min="0" step="0.01" value="{{ f.max_price if f.max_price is not none else '' }}" placeholder="{{ t('max_price') }}" class="min-w-0 rounded-lg border border-stone-300 bg-white px-3 py-2 dark:border-latte/30 dark:bg-choc/60">
+  <select name="sort" class="min-w-0 rounded-lg border border-stone-300 bg-white px-3 py-2 dark:border-latte/30 dark:bg-choc/60"><option value="name" {{ 'selected' if f.sort == 'name' }}>{{ t('sort_name') }}</option><option value="price_asc" {{ 'selected' if f.sort == 'price_asc' }}>{{ t('sort_low') }}</option><option value="price_desc" {{ 'selected' if f.sort == 'price_desc' }}>{{ t('sort_high') }}</option><option value="rating" {{ 'selected' if f.sort == 'rating' }}>{{ t('sort_rating') }}</option><option value="new" {{ 'selected' if f.sort == 'new' }}>{{ t('sort_new') }}</option></select>
+  <label class="flex items-center gap-2"><input type="checkbox" name="only_available" value="1" {{ 'checked' if f.only_available }}> {{ t('only_available') }}</label>
+  <div class="flex gap-2"><button class="rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800">{{ t('apply') }}</button><a href="{{ url_for('extras.catalog') }}" class="rounded-lg border px-4 py-2">{{ t('reset') }}</a></div>
+</form>
+<p class="mb-4" role="status">{{ t('found') }}: {{ menu.total }}</p>
 {% endif %}
-♥ Улюблене ({{ favorites_count }})
-
-{% else %}
-← До меню
-
-{% endif %} {% endblock %}
+{% if items %}
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+{% for product in items %}{% set p = product %}{% include '_product_card.html' %}{% endfor %}
+</div>
+{% elif favorites_mode %}<p>Поки що порожньо. Натисніть ♡ на картці товару в меню.</p>
+{% else %}<p class="py-12 text-center text-lg">{{ t('nothing_found') }}</p>{% endif %}
+{% if not favorites_mode and menu.pages > 1 %}
+<nav class="mt-8 flex flex-wrap justify-center gap-2" aria-label="Сторінки каталогу">
+{% for n in range(1, menu.pages + 1) %}<a href="{{ url_for('extras.catalog', **page_args(menu.filters, page=n)) }}" aria-current="{{ 'page' if n == menu.page else 'false' }}" class="rounded-lg border px-3 py-2 {{ 'bg-amber-700 text-white' if n == menu.page else 'bg-white dark:bg-espresso' }}">{{ n }}</a>{% endfor %}
+</nav>
+{% endif %}
+<a href="{{ url_for('extras.favorites_page') if not favorites_mode else url_for('extras.catalog') }}" class="mt-8 inline-flex rounded-lg border border-amber-700 px-4 py-2 font-semibold text-amber-800 dark:text-amber-200">{{ '♥ Улюблене (' ~ favorites_count ~ ')' if not favorites_mode else '← До меню' }}</a>
+<script src="{{ url_for('static', filename='js/favorites.js') }}" defer></script>
+{% endblock %}

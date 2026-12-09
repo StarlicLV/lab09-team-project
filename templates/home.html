@@ -3,6 +3,24 @@
 {% block title %}Кав’ярня з десертами{% endblock %}
 
 {% block content %}
+{% if locale == 'en' %}
+<section class="grid grid-cols-1 items-center gap-8 md:grid-cols-2">
+  <div><h1 class="mb-4 text-4xl font-bold text-amber-900 dark:text-amber-200">Coffee and desserts worth taking your time over</h1>
+    <p class="mb-6 max-w-prose text-lg">We brew coffee from freshly roasted beans and bake desserts in our kitchen every morning. Drop in for espresso, a croissant at lunch, or cheesecake with friends.</p>
+    <div class="flex flex-wrap gap-3"><a href="#desserts" class="rounded-lg bg-amber-700 px-5 py-2 text-white hover:bg-amber-800">Explore desserts</a><a href="{{ url_for('about') }}" class="rounded-lg border border-amber-700 px-5 py-2">{{ t('about') }}</a></div>
+  </div><div class="flex h-64 items-center justify-center rounded-lg bg-amber-100 text-8xl shadow-md dark:bg-espresso" role="img" aria-label="Coffee and cake">☕🍰</div>
+</section>
+<section id="desserts" class="mt-14"><h2 class="mb-2 text-2xl font-bold text-amber-900 dark:text-amber-200">Desserts this week</h2><p class="mb-6">Our menu follows the seasons; these favorites are almost always available.</p>
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <article class="rounded-lg bg-white p-5 shadow-md dark:bg-espresso/80"><div class="mb-3 text-5xl" aria-hidden="true">🍰</div><h3 class="mb-1 text-lg font-semibold">Cheesecake</h3><p>Creamy filling on a buttery base with berry sauce.</p></article>
+    <article class="rounded-lg bg-white p-5 shadow-md dark:bg-espresso/80"><div class="mb-3 text-5xl" aria-hidden="true">🍫</div><h3 class="mb-1 text-lg font-semibold">Chocolate brownie</h3><p>Rich and fudgy inside, with nuts and dark chocolate.</p></article>
+    <article class="rounded-lg bg-white p-5 shadow-md dark:bg-espresso/80"><div class="mb-3 text-5xl" aria-hidden="true">🥐</div><h3 class="mb-1 text-lg font-semibold">Almond croissant</h3><p>Flaky outside with frangipane cream inside. Best served warm.</p></article>
+    <article class="rounded-lg bg-white p-5 shadow-md dark:bg-espresso/80"><div class="mb-3 text-5xl" aria-hidden="true">🍮</div><h3 class="mb-1 text-lg font-semibold">Panna cotta</h3><p>Vanilla cream with a sauce made from seasonal berries.</p></article>
+  </div>
+</section>
+<section class="mt-14 grid grid-cols-1 gap-8 md:grid-cols-2"><div><h2 class="mb-2 text-2xl font-bold text-amber-900 dark:text-amber-200">Coffee to pair with dessert</h2><p>Not sure what to choose? Start with one of these pairings.</p></div><ul class="space-y-3"><li class="rounded-lg bg-white p-4 shadow-md dark:bg-espresso/80"><b>Espresso</b> with brownie: coffee bitterness balances the chocolate.</li><li class="rounded-lg bg-white p-4 shadow-md dark:bg-espresso/80"><b>Flat white</b> with cheesecake: smooth milk complements the cream.</li><li class="rounded-lg bg-white p-4 shadow-md dark:bg-espresso/80"><b>Americano</b> with croissant: a light coffee that lets the pastry shine.</li></ul></section>
+<section class="mt-14 rounded-lg bg-amber-100 p-6 dark:bg-espresso/80"><h2 class="mb-3 text-2xl font-bold text-amber-900 dark:text-amber-200">Come visit</h2><div class="grid grid-cols-1 gap-4 sm:grid-cols-2"><p><b>Address:</b> 1 Prykladna St, Lutsk</p><p><b>Hours:</b> daily, 8:00–21:00</p></div></section>
+{% else %}
 <!-- Вступ -->
 <section class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
     <div>
@@ -92,4 +110,5 @@
         <p><span class="font-semibold">Працюємо:</span> щодня з 8:00 до 21:00</p>
     </div>
 </section>
+{% endif %}
 {% endblock %}

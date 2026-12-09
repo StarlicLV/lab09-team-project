@@ -1,1 +1,11 @@
-{# Зображення товару (змінна p). Реалізує учасник 3: <img loading="lazy" alt="{{ p['name'] }}"> і заглушка без картинки. #}
+{% set product_name = (p['name_en'] or p['name']) if locale == 'en' else p['name'] %}
+<div class="mb-4 flex h-48 items-center justify-center overflow-hidden rounded-xl bg-milk/70 dark:bg-choc/60">
+  {% if p['image'] %}
+  <img src="{{ url_for('shop.uploaded_product_image', filename=p['image']) }}"
+       alt="{{ product_name }}" loading="lazy" decoding="async"
+       class="h-full w-full object-cover" onerror="this.onerror=null;this.src='{{ url_for('static', filename='img/product-placeholder.svg') }}'">
+  {% else %}
+  <img src="{{ url_for('static', filename='img/product-placeholder.svg') }}"
+       alt="{{ product_name }}" loading="lazy" decoding="async" class="h-full w-full object-cover">
+  {% endif %}
+</div>

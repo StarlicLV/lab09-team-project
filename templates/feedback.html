@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}Зворотний зв’язок{% endblock %}
+{% block title %}{{ t('feedback_title') }}{% endblock %}
 
 {% block content %}
-<h1 class="text-3xl font-bold text-amber-900 dark:text-amber-200 mb-4">Зворотний зв’язок</h1>
+<h1 class="text-3xl font-bold text-amber-900 dark:text-amber-200 mb-4">{{ t('feedback_title') }}</h1>
 <p class="mb-6 max-w-prose text-stone-600 dark:text-stone-300">
-    Залиште відгук або запитання, ми обов’язково його прочитаємо.
+    {{ t('feedback_copy') }}
 </p>
 
 {# Повідомлення flash (публічний base.html їх сам не показує) #}
@@ -22,7 +22,7 @@
 <form method="post" action="{{ url_for('feedback.feedback_form') }}" novalidate
       class="max-w-xl space-y-4 rounded-lg bg-white p-6 shadow-md dark:bg-espresso/80">
     <div>
-        <label for="name" class="mb-1 block font-semibold">Ім’я *</label>
+        <label for="name" class="mb-1 block font-semibold">{{ t('name') }} *</label>
         <input id="name" name="name" type="text" value="{{ form.name }}" maxlength="100"
                class="w-full rounded border bg-white px-3 py-2 dark:bg-choc/60 {{ 'border-red-500' if errors.name else 'border-gray-300 dark:border-latte/20' }}">
         {% if errors.name %}<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.name }}</p>{% endif %}
@@ -36,7 +36,7 @@
     </div>
 
     <div>
-        <label for="message" class="mb-1 block font-semibold">Повідомлення *</label>
+        <label for="message" class="mb-1 block font-semibold">{{ t('message') }} *</label>
         <textarea id="message" name="message" rows="5" maxlength="2000"
                   class="w-full rounded border bg-white px-3 py-2 dark:bg-choc/60 {{ 'border-red-500' if errors.message else 'border-gray-300 dark:border-latte/20' }}">{{ form.message }}</textarea>
         {% if errors.message %}<p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.message }}</p>{% endif %}
@@ -44,7 +44,7 @@
 
     <button type="submit"
             class="w-full cursor-pointer rounded-lg bg-amber-700 px-4 py-3 font-bold text-white transition-colors hover:bg-amber-800">
-        Надіслати
+        {{ t('send') }}
     </button>
 </form>
 {% endblock %}

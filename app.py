@@ -2,13 +2,14 @@ import logging
 import os
 import sqlite3
 
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import models
 from api import register_api
 from auth import init_auth
 from routes import register_blueprints
+from i18n import bp as language_bp, current_locale, translate
 
 # Логи йдуть у stdout (їх видно в `docker compose logs`); рівень задається змінною LOG_LEVEL
 log_level = logging.getLevelName(os.environ.get('LOG_LEVEL', 'INFO').upper())
@@ -23,6 +24,8 @@ app = Flask(__name__)
 app.config['DATABASE'] = os.environ.get('DATABASE_PATH', os.path.join(app.root_path, 'data', 'database.db'))
 # Потрібен для session (кошик) і flash-повідомлень. У робочому середовищі задається через змінну SECRET_KEY.
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'dev-secret-key-change-me')
+app.config['MAX_IMAGE_BYTES'] = 5 * 1024 * 1024
+app.config['MAX_CONTENT_LENGTH'] = 6 * 1024 * 1024
 
 # За Nginx або іншим reverse proxy (TRUST_PROXY=1) беремо справжню IP-адресу клієнта із заголовків X-Forwarded-*.
 # Вмикайте лише коли застосунок справді працює за довіреним проксі, інакше заголовки можна підробити.
@@ -34,6 +37,9 @@ app.teardown_appcontext(models.close_db)
 
 # Підключаємо маршрути з папки routes/
 register_blueprints(app)
+app.register_blueprint(language_bp)
+app.jinja_env.globals['t'] = translate
+app.context_processor(lambda: {'locale': current_locale()})
 
 # REST API (/api/v1, /api/v2) та JSON-обробники помилок для них
 register_api(app)
@@ -80,6 +86,13 @@ def health():
     except sqlite3.Error as error:
         app.logger.error('Health check не пройдено: %s', error)
         return {'status': 'unhealthy', 'error': str(error)}, 500
+
+
+@app.errorhandler(404)
+def page_not_found(error):
+    if request.path.startswith('/api/'):
+        return {'error': 'Не знайдено', 'status': 404, 'details': {}}, 404
+    return render_template('404.html'), 404
 
 
 if __name__ == '__main__':

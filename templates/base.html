@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="{{ locale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -21,6 +21,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lab09.css') }}">
 
     <!-- Tailwind CSS 4 через CDN (для навчання та прототипів) -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -213,6 +214,7 @@
 {% endmacro %}
 
 <body class="min-h-screen flex flex-col font-sans antialiased text-espresso dark:text-milk transition-colors duration-300">
+    <div id="page-loading" class="page-loading" role="progressbar" aria-label="{{ t('loading') }}" aria-live="polite"></div>
 
     <!-- Фон: весняна кав'ярня -->
     <div class="bg-scene" aria-hidden="true"></div>
@@ -242,27 +244,31 @@
 
                 <!-- Меню для широких екранів -->
                 <div class="hidden lg:flex items-center gap-1">
-                    {{ nav_link('home', 'Головна') }}
-                    {{ nav_link('shop.menu', 'Асортимент') }}
-                    {{ nav_link('delivery', 'Доставка') }}
-                    {{ nav_link('about', 'Про нас') }}
-                    {{ nav_link('cart.view_cart', 'Кошик') }}
-                    {{ nav_link('track.track', 'Відстеження') }}
-                    {{ nav_link('feedback.feedback_form', "Зворотній зв'язок") }}
-                    {{ nav_link('admin.index', 'AdminPanel') }}
+                    {{ nav_link('home', t('home')) }}
+                    {{ nav_link('extras.catalog', t('menu')) }}
+                    {{ nav_link('delivery', t('delivery')) }}
+                    {{ nav_link('about', t('about')) }}
+                    {{ nav_link('cart.view_cart', t('cart')) }}
+                    {{ nav_link('track.track', t('track')) }}
+                    {{ nav_link('feedback.feedback_form', t('feedback')) }}
+                    {{ nav_link('admin.index', t('admin')) }}
                     {% if session.get('admin') %}
                     <form method="post" action="{{ url_for('auth.logout') }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit"
-                                class="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap text-choc transition-all duration-200 hover:bg-white/80 hover:-translate-y-0.5 dark:text-latte dark:hover:bg-white/10">Вийти</button>
+                                class="cursor-pointer rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap text-choc transition-all duration-200 hover:bg-white/80 hover:-translate-y-0.5 dark:text-latte dark:hover:bg-white/10">{{ t('logout') }}</button>
                     </form>
                     {% endif %}
                 </div>
 
                 <!-- Кнопки справа -->
                 <div class="flex items-center gap-1.5">
+                    <div class="hidden sm:flex rounded-full border border-wood/30 p-1 text-xs font-bold dark:border-latte/30" aria-label="Language">
+                      <a class="rounded-full px-2 py-1 {{ 'bg-espresso text-white dark:bg-honey dark:text-espresso' if locale == 'uk' else '' }}" href="{{ url_for('language.set_language', code='uk', next=request.full_path.rstrip('?')) }}" lang="uk" aria-current="{{ 'true' if locale == 'uk' else 'false' }}">UA</a>
+                      <a class="rounded-full px-2 py-1 {{ 'bg-espresso text-white dark:bg-honey dark:text-espresso' if locale == 'en' else '' }}" href="{{ url_for('language.set_language', code='en', next=request.full_path.rstrip('?')) }}" lang="en" aria-current="{{ 'true' if locale == 'en' else 'false' }}">EN</a>
+                    </div>
                     <!-- Перемикач теми: день / вечір у кав'ярні -->
-                    <button id="theme-toggle" type="button" aria-label="Перемкнути тему" aria-pressed="false"
+                    <button id="theme-toggle" type="button" aria-label="{{ t('theme') }}" aria-pressed="false"
                             class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-choc transition-all duration-300 hover:rotate-12 hover:bg-white/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange dark:text-latte dark:hover:bg-white/10">
                         <!-- Місяць -->
                         <svg class="h-5 w-5 dark:hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -276,7 +282,7 @@
                     </button>
 
                     <!-- Бургер (до lg) -->
-                    <button id="mobile-menu-button" type="button" aria-label="Відкрити меню" aria-expanded="false"
+                    <button id="mobile-menu-button" type="button" aria-label="{{ t('open_menu') }}" aria-expanded="false"
                             class="lg:hidden relative h-10 w-10 cursor-pointer rounded-full text-choc transition-colors hover:bg-white/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange dark:text-latte dark:hover:bg-white/10">
                         <span class="burger-line block absolute left-2.5 h-0.5 w-5 rounded bg-current line1" style="top:13px"></span>
                         <span class="burger-line block absolute left-2.5 h-0.5 w-5 rounded bg-current line2" style="top:19px"></span>
@@ -288,19 +294,20 @@
             <!-- Мобільне меню -->
             <div id="mobile-menu" class="hidden lg:hidden overflow-hidden">
                 <div class="mt-2 space-y-1 p-1 pb-2">
-                    {{ nav_link('home', 'Головна', true) }}
-                    {{ nav_link('shop.menu', 'Асортимент', true) }}
-                    {{ nav_link('delivery', 'Доставка', true) }}
-                    {{ nav_link('about', 'Про нас', true) }}
-                    {{ nav_link('cart.view_cart', 'Кошик', true) }}
-                    {{ nav_link('track.track', 'Відстеження', true) }}
-                    {{ nav_link('feedback.feedback_form', "Зворотній зв'язок", true) }}
-                    {{ nav_link('admin.index', 'AdminPanel', true) }}
+                    {{ nav_link('home', t('home'), true) }}
+                    {{ nav_link('extras.catalog', t('menu'), true) }}
+                    {{ nav_link('delivery', t('delivery'), true) }}
+                    {{ nav_link('about', t('about'), true) }}
+                    {{ nav_link('cart.view_cart', t('cart'), true) }}
+                    {{ nav_link('track.track', t('track'), true) }}
+                    {{ nav_link('feedback.feedback_form', t('feedback'), true) }}
+                    {{ nav_link('admin.index', t('admin'), true) }}
+                    <div class="flex gap-2 px-4 py-2"><a class="underline" href="{{ url_for('language.set_language', code='uk', next=request.full_path.rstrip('?')) }}">UA</a><a class="underline" href="{{ url_for('language.set_language', code='en', next=request.full_path.rstrip('?')) }}">EN</a></div>
                     {% if session.get('admin') %}
                     <form method="post" action="{{ url_for('auth.logout') }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit"
-                                class="block w-full cursor-pointer rounded-2xl px-4 py-3 text-left text-base font-semibold text-choc transition-all duration-200 hover:bg-white/70 dark:text-latte dark:hover:bg-white/10">Вийти</button>
+                                class="block w-full cursor-pointer rounded-2xl px-4 py-3 text-left text-base font-semibold text-choc transition-all duration-200 hover:bg-white/70 dark:text-latte dark:hover:bg-white/10">{{ t('logout') }}</button>
                     </form>
                     {% endif %}
                 </div>
@@ -318,7 +325,7 @@
     <!-- Підвал -->
     <footer class="px-4 pb-6">
         <div class="glass mx-auto flex max-w-6xl flex-col items-center justify-between gap-1 rounded-full px-6 py-3 text-sm text-choc sm:flex-row dark:text-latte">
-            <p>© <span id="year"></span> Наш проєкт</p>
+            <p>© <span id="year"></span> {{ t('footer') }}</p>
             <p>Good Coffee · Good Mood ☕🌸</p>
         </div>
     </footer>
@@ -331,7 +338,7 @@
         mobileMenuButton.addEventListener('click', () => {
             const isOpen = mobileMenuButton.classList.toggle('open');
             mobileMenuButton.setAttribute('aria-expanded', isOpen);
-            mobileMenuButton.setAttribute('aria-label', isOpen ? 'Закрити меню' : 'Відкрити меню');
+            mobileMenuButton.setAttribute('aria-label', isOpen ? {{ t('close_menu')|tojson }} : {{ t('open_menu')|tojson }});
 
             if (isOpen) {
                 mobileMenu.classList.remove('hidden', 'animate-slide-up');
@@ -358,6 +365,15 @@
         });
 
         document.getElementById('year').textContent = new Date().getFullYear();
+
+        document.addEventListener('submit', (event) => {
+            if (event.defaultPrevented || event.target.matches('.favorite-form')) return;
+            const indicator = document.getElementById('page-loading');
+            if (indicator) indicator.classList.add('is-visible');
+            event.target.setAttribute('aria-busy', 'true');
+            const button = event.target.querySelector('button[type="submit"]');
+            if (button) button.disabled = true;
+        });
 
         // ===== Пелюстки сакури =====
         (function () {

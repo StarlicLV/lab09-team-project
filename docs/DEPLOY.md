@@ -28,7 +28,7 @@
 1. **Акаунт.** Зареєструйте безкоштовний акаунт Beginner на pythonanywhere.com. Адреса сайту буде `https://<користувач>.pythonanywhere.com`.
 2. **Код.** Вкладка **Consoles**, відкрийте Bash і виконайте:
    ```bash
-   git clone https://github.com/StarlicLV/<назва-репозиторію>.git lab09
+      git clone https://github.com/StarlicLV/lab09-team-project.git lab09
    cd lab09
    ```
 3. **Віртуальне середовище.** У тій самій консолі (оберіть версію Python, яку пропонує платформа; проєкт перевірено на 3.12):

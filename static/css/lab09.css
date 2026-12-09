@@ -1,0 +1,25 @@
+/* Final responsive and keyboard-accessibility refinements. */
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid #8b4513;
+  outline-offset: 3px;
+}
+.dark :where(a, button, input, select, textarea):focus-visible {
+  outline-color: #ffd27a;
+}
+button:disabled { cursor: wait; opacity: .7; }
+.page-loading { position: fixed; z-index: 100; top: 0; left: 0; height: 3px; width: 0; opacity: 0; background: #e07b39; transition: opacity .15s ease; }
+.page-loading.is-visible { width: 70%; opacity: 1; animation: loading-progress 1.2s ease-in-out infinite alternate; }
+@keyframes loading-progress { from { width: 8%; } to { width: 94%; } }
+img { max-width: 100%; }
+@media (max-width: 420px) {
+  main { padding-left: .75rem !important; padding-right: .75rem !important; }
+  main > .glass { padding: 1rem !important; border-radius: 1.25rem !important; }
+  header { top: .5rem !important; padding-left: .5rem !important; padding-right: .5rem !important; }
+  header nav { padding: .4rem !important; }
+  header nav > div:first-child > a span:last-child { font-size: .82rem !important; letter-spacing: .05em !important; }
+  table { min-width: 34rem; }
+  .overflow-x-auto { overscroll-behavior-inline: contain; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

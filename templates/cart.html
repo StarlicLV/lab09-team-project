@@ -1,9 +1,17 @@
 {% extends "base.html" %}
 
-{% block title %}Кошик{% endblock %}
+{% block title %}{{ t('cart_title') }}{% endblock %}
 
 {% block content %}
-<h1 class="text-3xl font-bold text-amber-900 dark:text-amber-200 mb-6">Кошик</h1>
+<h1 class="text-3xl font-bold text-amber-900 dark:text-amber-200 mb-6">{{ t('cart_title') }}</h1>
+<section class="mb-6 rounded-xl bg-white/80 p-4 shadow dark:bg-espresso/80" aria-label="{{ t('free_delivery') }}">
+  {% if delivery_remaining > 0 %}
+    <p class="mb-2">{{ t('free_delivery') }} <strong>{{ '%.2f'|format(delivery_remaining) }} грн</strong> ({{ t('delivery_threshold') }} {{ '%.0f'|format(delivery_threshold) }} грн)</p>
+  {% else %}<p class="mb-2 font-semibold">{{ t('free_delivery_reached') }}</p>{% endif %}
+  <div class="h-3 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-700" role="progressbar" aria-label="{{ t('free_delivery') }}" aria-valuemin="0" aria-valuemax="{{ delivery_threshold }}" aria-valuenow="{{ total }}">
+    <div class="h-full rounded-full bg-amber-600 transition-all" style="width: {{ delivery_progress }}%"></div>
+  </div>
+</section>
 
 {# Повідомлення flash (публічний base.html їх сам не показує) #}
 {% with messages = get_flashed_messages() %}
@@ -21,10 +29,10 @@
     <table class="w-full text-left">
         <thead>
             <tr class="border-b border-gray-200 dark:border-gray-700">
-                <th class="p-3">Товар</th>
+                <th class="p-3">{{ t('product') }}</th>
                 <th class="p-3 text-right">Ціна</th>
-                <th class="p-3">Кількість</th>
-                <th class="p-3 text-right">Сума</th>
+                <th class="p-3">{{ t('quantity') }}</th>
+                <th class="p-3 text-right">{{ t('sum') }}</th>
                 <th class="p-3"><span class="sr-only">Дії</span></th>
             </tr>
         </thead>
@@ -41,7 +49,7 @@
                                class="w-20 rounded border border-gray-300 bg-white px-2 py-1 dark:border-gray-600 dark:bg-gray-700">
                         <button type="submit"
                                 class="cursor-pointer rounded bg-amber-700 px-3 py-1 text-white transition-colors hover:bg-amber-800">
-                            Оновити
+                            {{ t('update') }}
                         </button>
                     </form>
                 </td>
@@ -50,7 +58,7 @@
                     <form method="post" action="{{ url_for('cart.remove_from_cart', product_id=item.id) }}">
                         <button type="submit"
                                 class="cursor-pointer rounded bg-red-600 px-3 py-1 text-white transition-colors hover:bg-red-700">
-                            Видалити
+                            {{ t('remove') }}
                         </button>
                     </form>
                 </td>
@@ -59,7 +67,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="3" class="p-3 text-right text-lg font-bold">Разом:</td>
+                <td colspan="3" class="p-3 text-right text-lg font-bold">{{ t('total') }}:</td>
                 <td class="p-3 text-right text-xl font-bold whitespace-nowrap text-amber-700 dark:text-amber-300">{{ '%.2f'|format(total) }} грн</td>
                 <td></td>
             </tr>
@@ -70,16 +78,16 @@
 <div class="mt-6 flex flex-wrap gap-3">
     <a href="{{ menu_url }}"
        class="rounded-lg border border-amber-700 px-5 py-2 font-semibold text-amber-800 transition-colors hover:bg-amber-100 dark:border-amber-300 dark:text-amber-200 dark:hover:bg-espresso/80">
-        Продовжити вибір
+        {{ t('continue') }}
     </a>
     <a href="{{ url_for('orders.checkout') }}"
        class="rounded-lg bg-amber-700 px-5 py-2 font-bold text-white transition-colors hover:bg-amber-800">
-        Оформити замовлення
+        {{ t('order') }}
     </a>
 </div>
 {% else %}
 <div class="rounded-lg bg-white p-6 shadow-md dark:bg-espresso/80">
-    <p class="mb-4 text-lg">Ваш кошик порожній.</p>
+    <p class="mb-4 text-lg">{{ t('empty_cart') }}</p>
     <a href="{{ menu_url }}" class="font-semibold text-amber-700 underline dark:text-amber-300">Перейти до меню</a>
 </div>
 {% endif %}

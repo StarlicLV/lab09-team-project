@@ -1,27 +1,31 @@
-{% extends 'base.html' %} {% block content %}
-Статистика
-Замовлень (без скасованих)
-{{ stats.orders }}
-Виторг, грн
-{{ stats.total_revenue }}
-Експорт замовлень у CSV
-Від 
- 
- До 
- 
- Статус 
-Усі
- Завантажити CSV
-Виторг за {{ stats.days }} днів
-{% if stats.revenue %}
-{% else %}
-Даних поки немає.
-
-{% endif %}
-Топ-5 товарів
-{% for t in stats.top %} {% else %}{% endfor %}
-Товар	К-сть	Сума
-{{ t.name }}	{{ t.qty }}	{{ t.sum }}
-Даних поки немає.
-Замовлення за статусами
+{% extends 'admin/base_admin.html' %}
+{% block admin_content %}
+<h1 class="mb-6 text-3xl font-bold text-amber-900 dark:text-amber-200">Статистика замовлень</h1>
+<div class="mb-6 grid gap-4 sm:grid-cols-2">
+  <article class="rounded-xl bg-white p-5 shadow dark:bg-espresso/80"><h2 class="text-sm text-stone-600 dark:text-latte/80">Замовлень (без скасованих)</h2><p class="mt-1 text-3xl font-bold">{{ stats.orders }}</p></article>
+  <article class="rounded-xl bg-white p-5 shadow dark:bg-espresso/80"><h2 class="text-sm text-stone-600 dark:text-latte/80">Виторг</h2><p class="mt-1 text-3xl font-bold">{{ '%.2f'|format(stats.total_revenue) }} грн</p></article>
+</div>
+<form method="get" action="{{ url_for('extras.export_orders_csv') }}" class="mb-8 grid gap-3 rounded-xl bg-white p-4 shadow dark:bg-espresso/80 sm:grid-cols-2 lg:grid-cols-5">
+  <label class="grid gap-1 text-sm">Від<input type="date" name="from" value="{{ request.args.get('from','') }}" class="rounded border p-2 dark:bg-choc"></label>
+  <label class="grid gap-1 text-sm">До<input type="date" name="to" value="{{ request.args.get('to','') }}" class="rounded border p-2 dark:bg-choc"></label>
+  <label class="grid gap-1 text-sm">Статус<select name="status" class="rounded border p-2 dark:bg-choc"><option value="">Усі</option>{% for key,label in statuses.items() %}<option value="{{ key }}" {{ 'selected' if request.args.get('status') == key }}>{{ label }}</option>{% endfor %}</select></label>
+  <button class="self-end rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800">Завантажити CSV</button>
+</form>
+<div class="grid gap-6 lg:grid-cols-2">
+  <section class="rounded-xl bg-white p-5 shadow dark:bg-espresso/80"><h2 class="mb-4 text-xl font-bold">Виторг за {{ stats.days }} днів</h2>{% if stats.revenue %}<canvas id="revenue-chart" aria-label="Виторг по днях" role="img"></canvas>{% else %}<p>Даних поки немає.</p>{% endif %}</section>
+  <section class="rounded-xl bg-white p-5 shadow dark:bg-espresso/80"><h2 class="mb-4 text-xl font-bold">Замовлення за статусами</h2>{% if stats.by_status %}<canvas id="status-chart" aria-label="Кількість замовлень за статусом" role="img"></canvas>{% endif %}</section>
+</div>
+<section class="mt-6 overflow-x-auto rounded-xl bg-white p-5 shadow dark:bg-espresso/80"><h2 class="mb-4 text-xl font-bold">Топ-5 товарів</h2><table class="w-full min-w-96 text-left"><thead><tr class="border-b"><th class="p-2">Товар</th><th class="p-2">Кількість</th><th class="p-2">Сума</th></tr></thead><tbody>{% for item in stats.top %}<tr class="border-b"><td class="p-2">{{ item.name }}</td><td class="p-2">{{ item.qty }}</td><td class="p-2">{{ '%.2f'|format(item.sum) }} грн</td></tr>{% else %}<tr><td colspan="3" class="p-3">Даних поки немає.</td></tr>{% endfor %}</tbody></table></section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.Chart) return;
+  const revenue = {{ stats.revenue|tojson }};
+  const statuses = {{ stats.by_status|tojson }};
+  const revenueCanvas = document.getElementById('revenue-chart');
+  if (revenueCanvas) new Chart(revenueCanvas, {type:'line',data:{labels:revenue.map(x=>x.day),datasets:[{label:'Виторг, грн',data:revenue.map(x=>x.revenue),borderColor:'#b45309',backgroundColor:'rgba(180,83,9,.15)',fill:true,tension:.25},{label:'Замовлення',data:revenue.map(x=>x.orders),borderColor:'#0f766e',yAxisID:'y1',tension:.25}]},options:{responsive:true,interaction:{mode:'index',intersect:false},scales:{y:{beginAtZero:true},y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false}}}}});
+  const statusCanvas = document.getElementById('status-chart');
+  if (statusCanvas) new Chart(statusCanvas, {type:'doughnut',data:{labels:statuses.map(x=>x.label),datasets:[{data:statuses.map(x=>x.count),backgroundColor:['#d97706','#b45309','#0f766e','#15803d','#9f1239']}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+});
+</script>
 {% endblock %}

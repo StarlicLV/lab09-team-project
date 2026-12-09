@@ -92,7 +92,7 @@ def find_order(order_number, phone):
 
 def load_order_items(order_id):
     return query_db(
-        'SELECT oi.product_id, p.name, oi.quantity, oi.price_at_order, '
+        'SELECT oi.product_id, p.name, p.name_en, oi.quantity, oi.price_at_order, '
         'ROUND(oi.quantity * oi.price_at_order, 2) AS line_total '
         'FROM order_items oi JOIN products p ON p.id = oi.product_id '
         'WHERE oi.order_id = ? ORDER BY oi.id', (order_id,))

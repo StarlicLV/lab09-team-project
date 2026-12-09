@@ -7,17 +7,20 @@
 #}
 <article class="flex flex-col rounded-lg bg-white p-5 shadow-md transition-transform duration-300 hover:-translate-y-1 dark:bg-espresso/80">
   {% include '_card_image.html' %}
-  <h3 class="mb-1 text-lg font-semibold">{{ p['name'] }}</h3>
+  {% set product_name = (p['name_en'] or p['name']) if locale == 'en' else p['name'] %}
+  {% set product_description = (p['description_en'] or p['description']) if locale == 'en' else p['description'] %}
+  <h3 class="mb-1 text-lg font-semibold">{{ product_name }}</h3>
   {% include '_card_rating.html' %}
-  <p class="mb-4 grow">{{ p['description'] }}</p>
-  <div class="flex items-center justify-between">
+  <p class="mb-4 grow">{{ product_description }}</p>
+  {% if not p['is_available'] %}<p class="mb-2 font-semibold text-stone-600 dark:text-latte/80">{{ t('unavailable') }}</p>{% endif %}
+  <div class="flex items-center justify-between gap-2">
     <span class="text-xl font-bold text-amber-700 dark:text-amber-300">{{ '%.2f'|format(p['price']) }} ₴</span>
     <div class="flex items-center gap-2">
       {% include '_card_favorite.html' %}
-      <form method="post" action="{{ url_for('cart.add_to_cart', product_id=p['id']) }}">
+      {% if p['is_available'] %}<form method="post" action="{{ url_for('cart.add_to_cart', product_id=p['id']) }}">
         <button type="submit"
-                class="cursor-pointer rounded-lg bg-amber-700 px-4 py-2 text-sm text-white transition-colors duration-300 hover:bg-amber-800">Додати в кошик</button>
-      </form>
+                class="cursor-pointer rounded-lg bg-amber-700 px-4 py-2 text-sm text-white transition-colors duration-300 hover:bg-amber-800">{{ t('add_cart') }}</button>
+      </form>{% endif %}
     </div>
   </div>
 </article>
