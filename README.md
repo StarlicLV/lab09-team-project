@@ -13,7 +13,7 @@
 - API: [docs/API.md](docs/API.md), Swagger UI на `/apidocs/`
 - Структура БД: [docs/DATABASE.md](docs/DATABASE.md)
 - Перевірка й тести: [TESTING.md](TESTING.md)
-- Презентація: [docs/presentation.pptx](docs/presentation.pptx)
+- Презентація: [docs/Presentation.pptx](docs/Presentation.pptx)
 
 ## Команда
 
